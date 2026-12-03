@@ -1,6 +1,7 @@
 library IEEE;
 use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all;
+use work.RV32I_constants.all;
 
 entity RM_tb is
 end RM_tb;
@@ -9,58 +10,57 @@ architecture sim of RM_tb is
 
     component RM_comp is
         port(
+            -- Globalt --
+            clk, rst : in std_logic;
 
+            -- Keyboard --
+            KB_scancode : in std_logic_vector(7 downto 0);
+            KB_interrupt : in std_logic;
+            
             -------- IN --------
-            key : in std_logic_vector(7 downto 0); -- indata
-            keyboard_interrupt : in std_logic;
-		
-		    IR1 : in unsigned(31 downto 0); -- read
-            IR2 : in unsigned(31 downto 0); -- read
-            data_in : in unsigned(15 downto 0); -- read, muxad från DM och D2 (ALU)
-
-            clk : in std_logic;
-            write_enable : in std_logic; -- för att kunna synka skrivningen till register, från CU
-
+            IR1 : in bit_word_t;
+            IR2 : in bit_word_t; 
+            Indata : in num_word_t; 
+            CU_write_enable : in std_logic;
+            
             -------- OUT -------
-            regA_out : out unsigned(15 downto 0);
-            regB_out : out unsigned(15 downto 0)
-
+            regA_out : out num_word_t;
+            regB_out : out num_word_t
         );
     end component;
 
-    signal tb_PS2 : std_logic_vector(7 downto 0);
-    signal tb_kbd_interrupt : std_logic;
-
-    signal tb_IR1 : unsigned(31 downto 0);
-    signal tb_IR2 : unsigned(31 downto 0);
-    signal tb_din : unsigned(15 downto 0);
-
     signal tb_clk : std_logic;
+    signal tb_rst : std_logic;
+
+    signal tb_kb_scancode : std_logic_vector(7 downto 0);
+    signal tb_kb_interrupt : std_logic;
+
+    signal tb_IR1 : bit_word_t;
+    signal tb_IR2 : bit_word_t;
+    signal tb_din : num_word_t;
     signal tb_we : std_logic;
 
-    signal tb_regA_out : unsigned(15 downto 0);
-    signal tb_regB_out : unsigned(15 downto 0);
+    signal tb_regA_out : num_word_t;
+    signal tb_regB_out : num_word_t;
 
 begin
 
     UUT : RM_comp port map (
-        key => tb_PS2,
-        keyboard_interrupt => tb_kbd_interrupt,
-
+        clk => tb_clk,
+        rst => tb_rst,
+        kb_scancode => tb_kb_scancode,
+        kb_interrupt => tb_kb_interrupt,
         IR1 => tb_IR1,
         IR2 => tb_IR2,
-        data_in => tb_din,
-        
-        clk => tb_clk,
-        write_enable => tb_we,
-        
+        indata => tb_din,
+        CU_write_enable => tb_we,
         regA_out => tb_regA_out,
         regB_out => tb_regB_out
     );
 
     process
 	begin
-	for i in 0 to 450 loop
+	for i in 0 to 10 loop
 		tb_clk <= '0';
 		wait for 5 ns;
 		tb_clk <= '1';
@@ -68,98 +68,117 @@ begin
 	end loop;
 	end process;
 
-    process 
+    process
+        
+        variable passed : BOOLEAN := TRUE;
+    
     begin
 
-        --tb_rst <= '1';
-		--wait for 2 ns;
-		--tb_rst <= '0';
+        report " " & HT & "Starting simulation...";
+        report "";
+        
+        -- Reset
+        tb_rst <= '1';
+		wait for 2 ns;
+		tb_rst <= '0';
 
 		----- TEST 1 -----
-
-		report "Test 1" severity note;
-
         -- testar att skriva till r8
+
+		report HT & "Test 1" severity note;
         
-        tb_ps2 <= "00000000";
-		tb_IR1 <= "00000" & "0110" & "0111" & "0000" & "000000000000000";
-		tb_IR2 <= "00000" & "0000" & "0000" & "1000" & "000000000000000";
-    	tb_din <= X"2222"; -- på plats 8 
+        tb_kb_scancode <= "00000000";
+		tb_IR1 <= "0000000" & "00001" & "00001" & "000" & "00001" & "0000000";
+		tb_IR2 <= "0000000" & "00001" & "00001" & "000" & "01000" & "0000000";
+    	tb_din <= X"22222222"; -- på plats 8 
 		tb_we <= '1';
 
     	wait until rising_edge(tb_clk);
     	wait for 1 ns;
-		assert (
-            tb_regA_out = X"0000" and
-            tb_regB_out = X"0000"
-    	)
-        severity error;
+		if tb_regA_out = X"00000000" and tb_regB_out = X"00000000" then
+            report HT & "Test 1 pass...";
+        else
+            report HT & "Test 1 FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
 
         ----- TEST 2 -----
-        
         -- testar att skriva till r6 och läs r8
 
-		report "Test 2" severity note;
+		report HT & "Test 2" severity note;
         
-        tb_ps2 <= "00000000";
-		tb_IR1 <= "00000" & "1000" & "1000" & "0000" & "000000000000000";
-		tb_IR2 <= "00000" & "0000" & "0000" & "0110" & "000000000000000";
-    	tb_din <= X"1111"; -- på plats 6
+        tb_kb_scancode <= "00000000";
+		tb_IR1 <= "0000000" & "00001" & "00001" & "000" & "00001" & "0000000";
+		tb_IR2 <= "0000000" & "00001" & "01000" & "000" & "00110" & "0000000";
+    	tb_din <= X"11111111"; -- på plats 6
 		tb_we <= '1';
 
     	wait until rising_edge(tb_clk);
     	wait for 1 ns;
-		assert (
-            tb_regA_out = X"2222" and
-            tb_regB_out = X"2222"
-    	)
-    	report "Test 2 FAILED."
-    	severity error;
+		if tb_regA_out = X"22222222" and tb_regB_out = X"00000000" then
+            report HT & "Test 2 pass...";
+        else
+            report HT & "Test 2 FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
 
         ----- TEST 3 -----
-
-        report "Test 3" severity note;
         -- testa att skriva till r0 och läsa r6
 
-        tb_ps2 <= "00000000"; -- skit i nu
-		tb_IR1 <= "00000" & "0110" & "0110" & "0000" & "000000000000000";
-		tb_IR2 <= "00000" & "0000" & "0000" & "0000" & "000000000000000";
-    	tb_din <= X"1111"; -- på plats 6
+        report HT & "Test 3" severity note;
+
+        tb_kb_scancode <= "00000000"; -- skit i nu
+		tb_IR1 <= "0000000" & "00001" & "00001" & "000" & "00001" & "0000000";
+		tb_IR2 <= "0000000" & "00110" & "00001" & "000" & "00000" & "0000000";
+    	tb_din <= X"33333333"; -- på plats 0
 		tb_we <= '1';
 
     	wait until rising_edge(tb_clk);
     	wait for 1 ns;
-		assert (
-            tb_regA_out = X"1111" and
-            tb_regB_out = X"1111"
-    	)
-    	report "Test 3 FAILED."
-    	severity error;
+		if tb_regA_out = X"00000000" and tb_regB_out = X"11111111" then
+            report HT & "Test 3 pass...";
+        else
+            report HT & "Test 3 FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
 
         ------ Test 4 ------
-
         -- testar att läsa r0, så att det alltid är 0
 
-        report "Test 4" severity note;
+        report HT & "Test 4" severity note;
 
-        tb_ps2 <= "00000000"; -- skit i nu
-		tb_IR1 <= "00000" & "0000" & "0000" & "0000" & "000000000000000";
-		tb_IR2 <= "00000" & "0000" & "0000" & "0000" & "000000000000000";
-    	tb_din <= X"0000"; 
+        tb_kb_scancode <= "00000000"; -- skit i nu
+		tb_IR1 <= "0000000" & "00001" & "00001" & "000" & "00001" & "0000000";
+		tb_IR2 <= "0000000" & "00000" & "00000" & "000" & "00000" & "0000000";
+    	tb_din <= X"44444444"; 
 		tb_we <= '0';
 
     	wait until rising_edge(tb_clk);
     	wait for 1 ns;
-		assert (
-            tb_regA_out = X"0000" and
-            tb_regB_out = X"0000"
-    	)
-    	report "Test 4 FAILED."
-    	severity error;
+        if tb_regA_out = X"00000000" and tb_regB_out = X"00000000" then
+            report HT & "Test 4 pass...";
+        else
+            report HT & "Test 4 FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
 
-        wait; -- wait forever, will finish simulation
+        ------ Avslut ------
+
+        if passed then
+            report "";
+            report HT & "All tests passed.";
+            report "";
+        else
+            report "";
+            report HT & "Atleast one test FAILED.";
+            report "";
+        end if;
+
+        report HT & "Stopping simulation...";
+        wait for 50 ns;
+
+        wait; -- vänta förevigt, stannar simulering
+
     end process;
-
-    -- skriv fler tester för t.ex. att försöka skriva och läsa samtidigt
 
 end architecture;

@@ -1,0 +1,20 @@
+# Tänk på
+
+* RST/RESET är aktivt HÖG
+* RST/RESET ska ske SYNKRONT
+* Ha alltid constants.vhd öppet för lätt åtkomst!!!
+* constants.vhd ska användas så mycket som möjligt förutom för literala ettor och nollor.
+
+# Status på moduler
+(Design-ordning)
+
+| Status  |            |
+|--- | ---|
+| RM   | Testad via simulering |
+| ALU  | Ej påbörjad   |
+| DM   | Ej påbörjad   |
+| PM   | Ej påbörjad   |
+| CU   | Ej påbörjad   |
+| KB   | Ej påbörjad   |
+| VGA  | Ej påbörjad   |
+| TOP  | Ej påbörjad   |

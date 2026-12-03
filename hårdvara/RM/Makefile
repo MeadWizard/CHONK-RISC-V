@@ -9,13 +9,13 @@
 # --- ÄNDRA DESSA ---------------------------------------------
 
 # VHDL-filer som ska kompileras (design först, testbänk sist)
-FILES = ALU.vhd ALU_tb.vhd
+FILES = ../RV32I_constants.vhd RM.vhd RM_tb.vhd
 
 # Namnet på testbänkens entity
-TB = ALU_tb
+TB = RM_tb
 
 # Hur länge simuleringen ska köras
-STOP = 3us
+STOP = 1us
 
 # Namn på vågformsfilen
 VCD = out.vcd
@@ -27,15 +27,15 @@ all: run
 
 # Analyze: kompilera filerna (skapar .cf-fil)
 analyze:
-	ghdl -a $(FILES)
+	ghdl -a --std=08 $(FILES)
 
 # Elaborate: länka ihop komponenter för simulering
 elaborate: analyze
-	ghdl -e $(TB)
+	ghdl -e --std=08 $(TB)
 
 # Run: kör simuleringen och skapa vcd-fil
 run: elaborate
-	ghdl -r $(TB) --stop-time=$(STOP) --vcd=$(VCD)
+	ghdl -r --std=08 $(TB) --stop-time=$(STOP) --vcd=$(VCD)
 
 # Öppna vågformen i Surfer (VSCode-tillägg)
 wave: run

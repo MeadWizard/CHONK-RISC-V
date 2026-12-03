@@ -1,0 +1,7 @@
+# alla .log-filer, var de än ligger
+#*.log
+
+# flera filtyper
+#*.vcd
+#*.wlf
+#*.o

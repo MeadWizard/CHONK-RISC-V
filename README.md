@@ -62,7 +62,15 @@ Verfiera med
 ghdl --version
 ```
 
-Kom ihåg att lägga till extensions för VHDL syntax highlighting och Surfer i VSCode.
+Kom ihåg att lägga till extensions för ***VHDL syntax highlighting***, ***TerosHDL*** (diagram-generering) och ***Surfer*** (vågformsvisualisering) i **VSCode**.
+
+```
+code --install-extension puorc.awesome-vhdl
+code --install-extension teros-technology.teroshdl
+code --install-extension surfer-project.surfer
+```
+
+TerosHDL kan användas för att generera blockdiagram från en vhdl-fil.
 
 ## Hur simulerar man med GHDL?
 
