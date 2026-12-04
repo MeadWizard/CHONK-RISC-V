@@ -4,11 +4,12 @@
 * RST/RESET ska ske SYNKRONT
 * Ha alltid constants.vhd öppet för lätt åtkomst!!!
 * constants.vhd ska användas så mycket som möjligt förutom för literala ettor och nollor.
+* Se dokument/risc-v/README.md för lästips och länkar
 
 # Status på moduler
-(Design-ordning)
+**I ordning av vad som ska designas först*
 
-| Status  |            |
+|| Status |
 |--- | ---|
 | RM   | Testad via simulering |
 | ALU  | Ej påbörjad   |
