@@ -35,6 +35,8 @@ Projektet producerar tre delar:
 
 ![Block diagram](Pipelinead_dator_detalj_2.0.png "Block Diagram") 
 
+
+
 # Utvecklings-Guide
 
 ## Set-up GHDL/ModelSim
@@ -49,7 +51,7 @@ winget install -e --id ghdl.ghdl.ucrt64.mcode GnuWin32.Make
 Ladda ner GHDL på Ubuntu/Debian: 
 ```
 sudo apt update
-sudo apt install GHDL
+sudo apt install GHDL make
 ```
 
 Ladda ner GHDL på Arch:
@@ -74,7 +76,7 @@ TerosHDL kan användas för att generera blockdiagram från en vhdl-fil.
 
 ## Hur simulerar man med GHDL?
 
-Man kan kompilera filer med hjälp av -a (för analyze) vilket MÅSTE göras i hierarkisk ordning (störst först). Man brukar kalla lägre hierarkiska entitys de som implementeras eller används i andra högre hierarkiska entitys. Så eftersom testbänkar implementerar det som ska testas gör att det testade (din "Unit Under Test")behöver kompileras först, därefter testbänken. Om jag använder/implementerar en mindre komponent inuti en större behöver de mindre kompileras först.
+Man kan kompilera filer med hjälp av -a (för analyze) vilket MÅSTE göras i hierarkisk ordning (störst först). Man brukar kalla lägre hierarkiska entitys de som implementeras eller används i andra högre hierarkiska entitys. Så eftersom testbänkar implementerar det som ska testas gör att det testade (din "Unit Under Test") behöver kompileras först, därefter testbänken. Om jag använder/implementerar en mindre komponent inuti en större behöver de mindre kompileras först.
 
 Typiskt Exempel:
 ```
