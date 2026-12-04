@@ -43,7 +43,7 @@ Jag har valt att testa projektutveckling med open-source alternativ som [GHDL](h
 
 Ladda ner GHDL på [Windows](https://winstall.app/apps/ghdl.ghdl.ucrt64.mcode):
 ```
-winget install -e --id ghdl.ghdl.ucrt64.mcode
+winget install -e --id ghdl.ghdl.ucrt64.mcode GnuWin32.Make
 ```
 
 Ladda ner GHDL på Ubuntu/Debian: 
@@ -54,7 +54,7 @@ sudo apt install GHDL gtkwave
 
 Ladda ner GHDL på Arch:
 ```
-sudo pacman -S ghdl
+sudo pacman -S ghdl make
 ```
 
 Verfiera med

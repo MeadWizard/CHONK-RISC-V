@@ -11,11 +11,11 @@
 
 || Status |
 |--- | ---|
-| RM   | Testad via simulering |
-| ALU  | Ej påbörjad   |
-| DM   | Ej påbörjad   |
-| PM   | Ej påbörjad   |
-| CU   | Ej påbörjad   |
-| KB   | Ej påbörjad   |
-| VGA  | Ej påbörjad   |
-| TOP  | Ej påbörjad   |
+| RM   | :star: Testad via simulering |
+| ALU  | :running: Påbörjad   |
+| DM   | :zzz: Ej påbörjad   |
+| PM   | :zzz: Ej påbörjad   |
+| CU   | :zzz: Ej påbörjad   |
+| KB   | :zzz: Ej påbörjad   |
+| VGA  | :zzz: Ej påbörjad   |
+| TOP  | :zzz: Ej påbörjad   |
