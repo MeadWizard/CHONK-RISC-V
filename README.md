@@ -49,7 +49,7 @@ winget install -e --id ghdl.ghdl.ucrt64.mcode
 Ladda ner GHDL på Ubuntu/Debian: 
 ```
 sudo apt update
-sudo apt install GHDL gtkwave
+sudo apt install GHDL
 ```
 
 Ladda ner GHDL på Arch:
