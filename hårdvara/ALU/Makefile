@@ -15,7 +15,7 @@ FILES = ../RV32I_constants.vhd ALU.vhd ALU_tb.vhd
 TB = ALU_tb
 
 # Hur länge simuleringen ska köras
-STOP = 1us
+STOP = 200ns
 
 # Namn på vågformsfilen
 VCD = out.vcd
@@ -55,6 +55,10 @@ elaborate: analyze
 # Run: kör simuleringen och skapa vcd-fil
 run: elaborate
 	ghdl -r --std=08 $(TB) --stop-time=$(STOP) --vcd=$(VCD)
+
+# Debug: hitta vad som orskar dina varningar, stannar vid första varning
+debug: elaborate
+	ghdl -r --std=08 $(TB) --stop-time=$(STOP) --vcd=$(VCD) --assert-level=warning --backtrace-severity=warning
 
 # Öppna vågformen i Surfer (VSCode-tillägg)
 wave: run

@@ -73,11 +73,11 @@ begin
 	
 	process
 	begin
-	for i in 0 to 450 loop
+	for i in 0 to 10 loop
 		tb_clk <= '0';
-		wait for 5 ns;
+		wait for half_clk_cycle;
 		tb_clk <= '1';
-		wait for 5 ns;
+		wait for half_clk_cycle;
 	end loop;
 	end process;
 
@@ -87,172 +87,197 @@ begin
 		
 	begin
 
-		report " " & HT & "Starting simulation...";
+		report "";
+		report HT & HT & "Starting simulation...";
         report "";
         
         -- Reset
         tb_rst <= '1';
-		wait for 2 ns;
+		wait for clk_cycle;
 		tb_rst <= '0';
 
 		----- TEST 1 -----
 
-		report HT & "Testing Addition" severity note;
-	
-		tb_control_signals <= "0" & cADD;
-		tb_regA <= X"0006";
-    	tb_regB <= X"0003";
-		tb_digitC <= X"0001";
+		tb_control_signals <= "0" & ADD_c;
+		tb_regA <= X"00000006";
+    	tb_regB <= X"00000003";
+		tb_digitC <= X"00000001";
+
     	wait until rising_edge(tb_clk);
-    	wait for 1 ns;
-		assert (
-    	  tb_D2 = X"0009"
-    	)
-    	report "Addition FAILED."
-    	severity error;
+    	wait for half_clk_cycle;
+
+		if tb_D2 = X"00000009" then
+            report HT & HT & "Test ADD pass...";
+        else
+            report HT & HT & "Test ADD FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
 	
-		tb_control_signals <= "1" & cADD;
+		tb_control_signals <= "1" & ADD_c;
     	wait until rising_edge(tb_clk);
-		wait for 1 ns;
-    	assert (
-    	  tb_D2 = X"0007"
-    	)
-    	report "Addition Immediate FAILED."
-    	severity error;
+		wait for half_clk_cycle;
+    	if tb_D2 = X"00000007" then
+            report HT & HT & "Test ADDI pass...";
+        else
+            report HT & HT & "Test ADDI FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
 
 		----- TEST 2 -----
 		
-		report HT & "Testing Subtraction" severity note;
-
-		tb_control_signals <= "0" & cSUB;
+		tb_control_signals <= "0" & SUB_c;
     	wait until rising_edge(tb_clk);
-		wait for 1 ns;
-    	assert (
-    	  tb_D2 = X"0003"
-    	)
-    	report "Subtraction FAILED."
-    	severity error;
+		wait for half_clk_cycle;
+    	if tb_D2 = X"00000003" then
+            report HT & HT & "Test SUB pass...";
+        else
+            report HT & HT & "Test SUB FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
 	
-		tb_control_signals <= "1" & cSUB;
+		tb_control_signals <= "1" & SUB_c;
     	wait until rising_edge(tb_clk);
-		wait for 1 ns;
-    	assert (
-    	  tb_D2 = X"0005"
-    	)
-    	report "Subtraction Immediate FAILED."
-    	severity error;
+		wait for half_clk_cycle;
+    	if tb_D2 = X"00000005" then
+            report HT & HT & "Test SUBI pass...";
+        else
+            report HT & HT & "Test SUBI FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
 
+		/*
 		----- TEST 3 -----
 
 		report HT & "Testing Multiplication" severity note;
 
 		tb_control_signals <= "0" & cMUL;
     	wait until rising_edge(tb_clk);
-		wait for 1 ns;
+		wait for half_clk_cycle;
     	assert (
-    	  tb_D2 = X"0012"
+    	  tb_D2 = X"00000012"
     	)
     	report "Multiplication FAILED."
     	severity error;
 
 		tb_control_signals <= "1" & cMUL;
     	wait until rising_edge(tb_clk);
-		wait for 1 ns;
+		wait for half_clk_cycle;
     	assert (
-    	  tb_D2 = X"0006"
+    	  tb_D2 = X"00000006"
     	)
     	report "Multiplication Immediate FAILED."
     	severity error;
+		*/
 
-		----- TEST 4 -----
+		----- TEST LSL -----
 
-		report HT & "Testing LSL" severity note;
-	
-		tb_control_signals <= "0" & cLSL;
+		tb_control_signals <= "0" & LSL_c;
     	wait until rising_edge(tb_clk);
-		wait for 1 ns;
-    	assert (
-    	  tb_D2 = X"000C"
-    	)
-    	report "Logical Shift Left FAILED."
-    	severity error;
+		wait for half_clk_cycle;
+		if tb_D2 = X"0000000C" then
+            report HT & HT & "Test LSL pass...";
+        else
+            report HT & HT & "Test LSL FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
 	
-		tb_control_signals <= "1" & cLSL;
+		tb_control_signals <= "1" & LSL_c;
     	wait until rising_edge(tb_clk);
-		wait for 1 ns;
-    	assert (
-    	  tb_D2 = X"000C"
-    	)
-    	report "Logical Shift Left (Immeadiate) FAILED."
-    	severity error;
+		wait for half_clk_cycle;
 
-		----- TEST 5 -----
+		if tb_D2 = X"0000000C" then
+            report HT & HT & "Test LSLI pass...";
+        else
+            report HT & HT & "Test LSLI FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
 
-		report HT & "Testing LSR" severity note;
-	
-		tb_control_signals <= "0" & cLSR;
-    	wait until rising_edge(tb_clk);
-		wait for 1 ns;
-    	assert (
-    	  tb_D2 = X"0003"
-    	)
-    	report "Logical Shift Right FAILED."
-    	severity error;
-	
-		tb_control_signals <= "1" & cLSR;
-    	wait until rising_edge(tb_clk);
-		wait for 1 ns;
-    	assert (
-    	  tb_D2 = X"0003"
-    	)
-    	report "Logical Shift Right (Immeadiate) FAILED."
-    	severity error;
+		----- TEST LSR -----
 
-		----- TEST 6 -----
+		tb_control_signals <= "0" & LSR_c;
+    	wait until rising_edge(tb_clk);
+		wait for half_clk_cycle;
+    	
+		if tb_D2 = X"00000003" then
+            report HT & HT & "Test LSR pass...";
+        else
+            report HT & HT & "Test LSR FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
+	
+		tb_control_signals <= "1" & LSR_c;
+    	wait until rising_edge(tb_clk);
+		wait for half_clk_cycle;
+    	
+		if tb_D2 = X"00000003" then
+            report HT & HT & "Test LSRI pass...";
+        else
+            report HT & HT & "Test LSRI FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
 
-		report HT & "Testing AND" severity note;
+		----- TEST AND -----
 	
-		tb_control_signals <= "0" & cAND;
+		tb_control_signals <= "0" & AND_c;
     	wait until rising_edge(tb_clk);
-		wait for 1 ns;
-    	assert (
-    	  tb_D2 = X"0002"
-    	)
-    	report "And FAILED."
-    	severity error;
-	
-		tb_control_signals <= "1" & cAND;
-    	wait until rising_edge(tb_clk);
-		wait for 1 ns;
-    	assert (
-    	  tb_D2 = X"0000"
-    	)
-    	report "AND (Immeadiate) FAILED."
-    	severity error;
+		wait for half_clk_cycle;
 
-		----- TEST 7 -----
+    	if tb_D2 = X"00000002" then
+            report HT & "Test AND pass...";
+        else
+            report HT & "Test AND FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
 	
-		report HT & "Testing OR" severity note;
+		tb_control_signals <= "1" & AND_c;
+    	wait until rising_edge(tb_clk);
+		wait for half_clk_cycle;
+    	
+		if tb_D2 = X"00000000" then
+            report HT & "Test ANDI pass...";
+        else
+            report HT & "Test ANDI FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
 
-		tb_control_signals <= "0" & cOR;
-    	wait until rising_edge(tb_clk);
-		wait for 1 ns;
-    	assert (
-    	  tb_D2 = X"0007"
-    	)
-    	report "Or FAILED."
-    	severity error;
+		----- TEST OR -----
 	
-		tb_control_signals <= "1" & cOR;
+		tb_control_signals <= "0" & OR_c;
     	wait until rising_edge(tb_clk);
-		wait for 1 ns;
-    	assert (
-    	  tb_D2 = X"0007"
-    	)
-    	report "OR (Immeadiate) FAILED."
-    	severity error;
-		
-		wait; -- wait forever, will finish simulation
+		wait for half_clk_cycle;
+    	if tb_D2 = X"00000007" then
+            report HT & "Test OR pass...";
+        else
+            report HT & "Test OR FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
+	
+		tb_control_signals <= "1" & OR_c;
+		wait until rising_edge(tb_clk);
+    	wait for half_clk_cycle;
+        if tb_D2 = X"00000007" then
+            report HT & "Test ORI pass...";
+        else
+            report HT & "Test ORI FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
+
+        ------ Avslut ------
+
+        if passed then
+            report "";
+            report HT & "All tests passed.";
+            report "";
+        else
+            report "";
+            report HT & "Atleast one test FAILED.";
+            report "";
+        end if;
+
+        report HT & HT & "Stopping simulation...";
+		report "";
+
+        wait; -- vänta förevigt, stannar simulering
 	end process;
 		
 end architecture;

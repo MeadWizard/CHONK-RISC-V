@@ -52,24 +52,25 @@ architecture behav of ALU_comp is
 
 	begin
 
-	
-	valueA <= regA;
+	-- process_p are process names
+
+	valuea_p : valueA <= regA;
 
 	----- MUX för en immeadiate eller ingen -----
-	with control_signal_immeadiate select
+	valueb_p : with control_signal_immeadiate select
 
 		valueB 	<= 	regB 			when '0',
 					digitC 			when '1',
 					(others => '0') when others;
 
 	----- OPERATIONER ----
-	with control_signal_aluop select
+	temp_p : with control_signal_aluop select
 
 		temp <= ('0' & valueA) + ('0' & valueB) when ADD_c,
 				('0' & valueA) - ('0' & valueB) when SUB_c,
 				(others => '0') when others;
 
-	with control_signal_aluop select
+	result_p : with control_signal_aluop select
 
 		result <= temp(31 downto 0) 		when ADD_c,
 				temp(31 downto 0) 			when SUB_c,
@@ -81,21 +82,21 @@ architecture behav of ALU_comp is
 		
 
 	----- FLAGGOR -----
-	with control_signal_aluop select
+	cflag_p : with control_signal_aluop select
 		C <= temp(31+1) when ADD_c,
 			 temp(31+1) when SUB_c,
 			 '0' when others;
 
-	V <= '1' when ((valueA(31) xor valueB(31)) = '0') and ((valueA(31) xor temp(31)) = '1') 
+	vflag_p : V <= '1' when ((valueA(31) xor valueB(31)) = '0') and ((valueA(31) xor temp(31)) = '1') 
 			 and (ADD_c = control_signal_aluop or SUB_c = control_signal_aluop) 
 			 else '0';
 	
-	N <= '1' when result(31) = '1' else '0';
+	nflag_p : N <= '1' when result(31) = '1' else '0';
 	
-	Z <= '1' when (result = (others => '0')) else '0'; -- and (cNOP /= control_signal_aluop))
+	zflag_p : Z <= '1' when (std_logic_vector(result) = X"00000000") else '0'; -- and (cNOP /= control_signal_aluop))
 
 	----- D2 ------
-	process(clk)
+	output_register_p : process(clk)
 	begin
 		if rising_edge(clk) then
 			if rst='1' then

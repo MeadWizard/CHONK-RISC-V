@@ -38,9 +38,9 @@ begin
 	begin
 	for i in 0 to 100 loop
 		tb_clk <= '0';
-		wait for 5 ns;
+		wait for half_clk_cycle;
 		tb_clk <= '1';
-		wait for 5 ns;
+		wait for half_clk_cycle;
 	end loop;
 	end process;
 
@@ -50,28 +50,29 @@ begin
     
     begin
 
-        report " " & HT & "Starting simulation...";
+        report "";
+        report HT & HT & "Starting simulation...";
         report "";
         
         -- Reset
         tb_rst <= '1';
-		wait for 2 ns;
+		wait for clk_cycle;
 		tb_rst <= '0';
 
 		----- TEST 1 -----
         -- testar att skriva till r8
 
-		report HT & "Test 1" severity note;
+		report HT & HT & "Test 1" severity note;
         
         tb_x <= '0';
 
     	wait until rising_edge(tb_clk);
-    	wait for 1 ns;
+    	wait for half_clk_cycle;
 
 		if tb_y = '1' then
-            report HT & "Test 1 pass...";
+            report HT & HT & "Test 1 pass...";
         else
-            report HT & "Test 1 FAIL!!!" severity error;
+            report HT & HT & "Test 1 FAIL!!!" severity error;
             passed := FALSE;
         end if;
 
@@ -79,16 +80,16 @@ begin
 
         if passed then
             report "";
-            report HT & "All tests passed.";
+            report HT & HT & "All tests passed.";
             report "";
         else
             report "";
-            report HT & "Atleast one test FAILED.";
+            report HT & HT & "Atleast one test FAILED.";
             report "";
         end if;
 
-        report HT & "Stopping simulation...";
-        wait for 50 ns;
+        report HT & HT & "Stopping simulation...";
+        report "";
 
         wait; -- vänta förevigt, stannar simulering
 

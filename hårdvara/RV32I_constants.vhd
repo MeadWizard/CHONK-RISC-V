@@ -29,6 +29,10 @@ package RV32I_constants is
     -- A number to do math with: register data for example.
     subtype num_word_t is unsigned(XLEN-1 downto 0);
 
+    -- Simulation constants
+    constant clk_cycle : TIME := 10 ns;
+    constant half_clk_cycle : TIME := 5 ns;
+
     ------- Register Constants ------- 
 
     constant register_data_width : integer := XLEN-1; -- 31 downto 0
