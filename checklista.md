@@ -1,4 +1,4 @@
-# Tänk på
+## Tänk på
 
 * RST/RESET är aktivt HÖG
 * RST/RESET ska ske SYNKRONT
@@ -6,7 +6,13 @@
 * constants.vhd ska användas så mycket som möjligt förutom för literala ettor och nollor.
 * Se dokument/risc-v/README.md för lästips och länkar
 
-# Status på moduler
+## Att göra
+
+* flaggor i alu???
+* tb alu, prints och tester 1-7
+* ta bort alla siffror i alu ersätt med const
+
+## Status på moduler
 **I ordning av vad som ska designas först*
 
 || Status |
