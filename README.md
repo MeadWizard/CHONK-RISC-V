@@ -4,7 +4,7 @@
 
 ### Sammanfattning
 
-Projektet är en processorkärna (för FPGA syntetisering) som implementerar en RISC-V instruktionsuppsättning (***RV32I*** Maj 2010 UC Berkeley). Målet är kompabilitet med specifikationen och verifierabarhet genom tester.
+Projektet, Chonk-RISC-V, är en processorkärna (för FPGA syntetisering) som implementerar en RISC-V instruktionsuppsättning (***RV32I*** Maj 2010 UC Berkeley). Målet är kompabilitet med specifikationen och verifierabarhet genom tester.
 
 Projektet bygger vidare på ett grupparbete från en kurs i datorkonstruktion där vi designade en processor som var anpassad för att spela Othello. Den processorn bestod av en 2-stegs pipeline och var uppdelat i program och dataminne, dvs hade en Harvard-arkitektur. Den hade ingen "Data-Forwarding" vilket innebar att många NOP:s behövde petas in manuellt efter vissa instruktioner i assembly-programmet som skulle exekveras på processorn.
 
@@ -19,15 +19,18 @@ Giltiga statusvärden är ej *påbörjad*, *pågår*, *klar*, samt *klar och tes
 
 ### Verifiering
 
-Verifieringen av att detta projekt uppfyller kriterierna för att räknas som RV32I-kompatibel kommer vara icke-formell/funktionell verifiering främst genom egna enhetstester genom testbänkar. Projektet ska även verifieras med officiella kompatibilitetstester i form av som riscv-arch-test. För att använda de testerna behöver man skriva ett plugin för att tala of hur kärnan startas och och minnessignaturer utläses. 
+Verifieringen av att detta projekt uppfyller kriterierna för att räknas som RV32I-kompatibel kommer vara icke-formell/funktionell verifiering främst genom egna enhetstester genom testbänkar. Projektet ska även verifieras med officiella kompatibilitetstester i form av som riscv-arch-test. För att använda de testerna behöver man skriva ett plugin för att tala of hur kärnan startas och och minnessignaturer utläses. Efter det om jag känner mig riktigt tuff så kanske det blir formell matematisk verifiering vad det nu innebär, men det låter coolt!
   
 ## Struktur för projektet
 
 Projektet producerar tre delar:
 
-- Dokumentationsdelen - (Kravspecifikation, Designspecifikation & Teknisk Dokumentation)
-- Hårdvarudelen - (Datorkonstruktionen: Design och Testbänkar skrivna i VHDL)
-- Mjukvarudelen - (Den uppkommna koden i det egna assembly-språket framtaget)
+- Dokumentationsdelen 
+``` ./dokument ```- (Kravspecifikation, Designspecifikation & Teknisk Dokumentation)
+- Hårdvarudelen 
+``` ./hårdvara ``` - (Datorkonstruktionen: Design och Testbänkar skrivna i VHDL)
+- Mjukvarudelen 
+``` ./mjukvara ```- (Den uppkommna koden i det egna assembly-språket framtaget)
 
 ## Blockdiagram för hårdvara
 
@@ -94,7 +97,8 @@ För att kolla på simuleringen så öppnar du out.vcd i VSCode, då öppnas sur
 
 Om simuleringar ska köras flera gånger kan en surfer state-file (.surf.ron) skapas, så man slipper välja vilka signaler som man vill titta på om och om igen för sin testbänk.
 
-Ett annat tips kan vara att automatisera det med en makefile likt Makefile_Exempel. Det går också att göra bash-script eller liknande men det är inte effektivt för flera utvecklare på olika maskiner eller för stora projekt. Observera att exemplet behöver ändras för make clean beroende på om du är på windows eller linux.
+Ett annat tips kan vara att automatisera det med en makefile likt 
+```./hårdvara/_mall/Makefile```. Det går också att göra bash-script eller liknande men det är inte effektivt för flera utvecklare på olika maskiner eller för stora projekt. Observera att exemplet behöver ändras för make clean beroende på om du är på windows eller linux.
 
 ## Open source alternativ till grafisk design av hårdvara
 HDLDesigner har vi kommit i kontakt med i kursen TSTE12 vid LiU, men det är dyrt och kräver licens genom högskola eller företag. Det enda alternativet jag hittat till detta är, [Digital](https://github.com/hneemann/digital), en utveckling av logicsim som används för utbildningssyfte. 
@@ -104,4 +108,9 @@ HDLDesigner har vi kommit i kontakt med i kursen TSTE12 vid LiU, men det är dyr
 
 ## Kodskelett/Mallar
 
-Det finns också ett kodskelett man kan använda om man vill slippa skriva lite kod. (Se kodskelett.vhd)
+Det finns också ett kodskelett man kan använda om man vill slippa skriva lite kod. (Se 
+```./hårdvara/_mall/mall.vhd```)
+
+## Projektstatus och checklista
+
+hittas i ```./checklista.md```

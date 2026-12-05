@@ -2,24 +2,43 @@
 # Makefile för GHDL-simulering
 # Användning:
 #   make          - kompilerar, länkar och kör simuleringen
-#   make wave     - öppnar vågformen i Surfer i VSCode
+#   make wave     - öppnar vågformen i GTKWave
 #   make clean    - tar bort genererade filer
 # ============================================================
 
 # --- ÄNDRA DESSA ---------------------------------------------
 
 # VHDL-filer som ska kompileras (design först, testbänk sist)
-FILES = ALU.vhd ALU_tb.vhd
+FILES = ../RV32I_constants.vhd mall.vhd mall_tb.vhd
 
 # Namnet på testbänkens entity
-TB = ALU_tb
+TB = mall_tb
 
 # Hur länge simuleringen ska köras
-STOP = 3us
+STOP = 1us
 
 # Namn på vågformsfilen
 VCD = out.vcd
 
+# -------------------------------------------------------------
+
+# --- OS-detektering (rör ej) ---------------------------------
+# Windows sätter miljövariabeln OS=Windows_NT
+ifeq ($(OS),Windows_NT)
+    EXE = .exe
+    ifdef MSYSTEM
+        # Git Bash / MSYS2: Unix-liknande skal, rm finns
+        RM = rm -f
+    else
+        # cmd.exe / PowerShell
+        RM = del /Q /F
+        NULL = 2>nul
+    endif
+else
+    # Linux / macOS / WSL
+    EXE =
+    RM = rm -f
+endif
 # -------------------------------------------------------------
 
 # Standardmål: kör hela kedjan
@@ -27,25 +46,22 @@ all: run
 
 # Analyze: kompilera filerna (skapar .cf-fil)
 analyze:
-	ghdl -a $(FILES)
+	ghdl -a --std=08 $(FILES)
 
 # Elaborate: länka ihop komponenter för simulering
 elaborate: analyze
-	ghdl -e $(TB)
+	ghdl -e --std=08 $(TB)
 
 # Run: kör simuleringen och skapa vcd-fil
 run: elaborate
-	ghdl -r $(TB) --stop-time=$(STOP) --vcd=$(VCD)
+	ghdl -r --std=08 $(TB) --stop-time=$(STOP) --vcd=$(VCD)
 
 # Öppna vågformen i Surfer (VSCode-tillägg)
 wave: run
 	code $(VCD)
 
-# Städa bort genererade filer
+# Städa bort genererade filer (fungerar på Windows och Linux)
 clean:
-#!!!Windows
-	-del /Q *.cf *.o $(VCD) $(TB).exe
-#!!!Linux
-#rm -f *.cf *.o $(VCD) $(TB)
+	-$(RM) *.cf *.o $(VCD) $(TB)$(EXE) $(NULL)
 
 .PHONY: all analyze elaborate run wave clean

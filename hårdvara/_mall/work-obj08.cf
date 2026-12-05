@@ -1,0 +1,9 @@
+v 4
+file . "mall_tb.vhd" "6afad000f472d091416783901cc5963661c3b40c" "20261205172015.257":
+  entity mall_tb at 1( 0) + 0 on 94;
+  architecture sim of mall_tb at 9( 140) + 0 on 95;
+file . "mall.vhd" "3c5390c3fe4723f00e87188ecf6d7f76dc9e2536" "20261205172015.256":
+  entity mall_comp at 6( 121) + 0 on 92;
+  architecture behav of mall_comp at 31( 454) + 0 on 93;
+file . "../RV32I_constants.vhd" "bea349996d8aa54168e6a927d9ed044ad6f49848" "20261205172015.255":
+  package rv32i_constants at 1( 0) + 0 on 91;

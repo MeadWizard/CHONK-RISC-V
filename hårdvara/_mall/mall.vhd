@@ -8,24 +8,30 @@ USE ieee.std_logic_1164.all;
 USE ieee.numeric_std.all;
 
 
-ENTITY entity_name IS
+ENTITY mall_comp IS
 
 port (
-		X : in bit;  
-		Y : out bit 
-    );
+		-- Globalt --
+		clk, rst : in std_logic;
 
-END ENTITY entity_name;
+		-------- IN --------
+		X : in bit; 
+
+		-------- UT -------
+		Y : out bit 
+	);
+
+END ENTITY mall_comp;
 
 --- Beskrivning --- 
 /*
 Beskrivning? Länk till diagram?
 */
 
-ARCHITECTURE architecture_name OF entity_name IS
+ARCHITECTURE behav OF mall_comp IS
 BEGIN
 
     -- Kommentar
-	Y <= X;
+	Y <= not X;
 
-END ARCHITECTURE architecture_name;
+END ARCHITECTURE behav;

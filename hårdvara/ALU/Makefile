@@ -9,10 +9,10 @@
 # --- ÄNDRA DESSA ---------------------------------------------
 
 # VHDL-filer som ska kompileras (design först, testbänk sist)
-FILES = ../RV32I_constants.vhd RM.vhd RM_tb.vhd
+FILES = ../RV32I_constants.vhd ALU.vhd ALU_tb.vhd
 
 # Namnet på testbänkens entity
-TB = RM_tb
+TB = ALU_tb
 
 # Hur länge simuleringen ska köras
 STOP = 1us
@@ -20,6 +20,25 @@ STOP = 1us
 # Namn på vågformsfilen
 VCD = out.vcd
 
+# -------------------------------------------------------------
+
+# --- OS-detektering (rör ej) ---------------------------------
+# Windows sätter miljövariabeln OS=Windows_NT
+ifeq ($(OS),Windows_NT)
+    EXE = .exe
+    ifdef MSYSTEM
+        # Git Bash / MSYS2: Unix-liknande skal, rm finns
+        RM = rm -f
+    else
+        # cmd.exe / PowerShell
+        RM = del /Q /F
+        NULL = 2>nul
+    endif
+else
+    # Linux / macOS / WSL
+    EXE =
+    RM = rm -f
+endif
 # -------------------------------------------------------------
 
 # Standardmål: kör hela kedjan
@@ -41,11 +60,8 @@ run: elaborate
 wave: run
 	code $(VCD)
 
-# Städa bort genererade filer
+# Städa bort genererade filer (fungerar på Windows och Linux)
 clean:
-#Windows
-	-del /Q *.cf *.o $(VCD) $(TB).exe
-#Linux
-#rm -f *.cf *.o $(VCD) $(TB)
+	-$(RM) *.cf *.o $(VCD) $(TB)$(EXE) $(NULL)
 
 .PHONY: all analyze elaborate run wave clean

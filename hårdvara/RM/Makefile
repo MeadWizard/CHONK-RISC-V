@@ -22,6 +22,25 @@ VCD = out.vcd
 
 # -------------------------------------------------------------
 
+# --- OS-detektering (rör ej) ---------------------------------
+# Windows sätter miljövariabeln OS=Windows_NT
+ifeq ($(OS),Windows_NT)
+    EXE = .exe
+    ifdef MSYSTEM
+        # Git Bash / MSYS2: Unix-liknande skal, rm finns
+        RM = rm -f
+    else
+        # cmd.exe / PowerShell
+        RM = del /Q /F
+        NULL = 2>nul
+    endif
+else
+    # Linux / macOS / WSL
+    EXE =
+    RM = rm -f
+endif
+# -------------------------------------------------------------
+
 # Standardmål: kör hela kedjan
 all: run
 
@@ -41,11 +60,8 @@ run: elaborate
 wave: run
 	code $(VCD)
 
-# Städa bort genererade filer
+# Städa bort genererade filer (fungerar på Windows och Linux)
 clean:
-#Windows
-	-del /Q *.cf *.o $(VCD) $(TB).exe
-#Linux
-#rm -f *.cf *.o $(VCD) $(TB)
+	-$(RM) *.cf *.o $(VCD) $(TB)$(EXE) $(NULL)
 
 .PHONY: all analyze elaborate run wave clean
