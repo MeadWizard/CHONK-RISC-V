@@ -35,13 +35,17 @@ package RV32I_constants is
     
     constant n_xregisters : integer := 31; -- 0 to 31 -- xregister are general purpose registers
 
-    constant reg_adress_width : integer := integer(log2(real(n_xregisters)))-1; -- 4 downto 0, ty log2(32)=5 
+    constant reg_adress_width : integer := integer(log2(real(n_xregisters))); -- log2(32)=5 
 
-    subtype register_index_t is std_logic_vector(reg_adress_width downto 0);
+    subtype register_index_t is std_logic_vector(reg_adress_width-1 downto 0);  -- 4 downto 0
 
     ------- Instruction Constants -------
     
     constant instruction_width : integer := XLEN-1; -- 31 downto 0
+
+    constant opcode_width : integer := 7;
+
+    subtype opcode_t is std_logic_Vector(opcode_width-1 downto 0);
 
     -- constant name : integer := number; --
 

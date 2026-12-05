@@ -1,9 +1,7 @@
 library IEEE;
 use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all;
-
---library work;
---use work.PIPECPU_STD.ALL;
+use work.RV32I_constants.all;
 
 entity ALU_tb is
 end ALU_tb;
@@ -12,62 +10,60 @@ architecture sim of ALU_tb is
 
 	component ALU_comp is
 	port(
-		----- IN -----
-		clk : in std_logic;
-		regA : in std_logic_vector(15 downto 0);
-		regB : in std_logic_vector(15 downto 0);
-		digitC : in std_logic_vector(15 downto 0);
-		rst : in std_logic;
+		-- Globalt --
+		clk, rst : in std_logic;
 
-		control_signals : in std_logic_vector(4 downto 0); -- genererar styrsignaler 
-		-- (a och b eller a och c) 
-		-- add sub mul eller lsl lsr
+		-------- IN --------
+		regA : in num_word_t;
+		regB : in num_word_t;
+		digitC : in num_word_t;
+		control_signals : in std_logic_vector(3 downto 0); 
+		-- control_signals msb representerar immeadiate
 
-		----- UT -----
+		-------- UT -------
 		Z : out std_logic; -- 1 då resultatet är 0
 		N : out std_logic; -- 1 då msb = 1
 		V : out std_logic; -- 1 vid overflow
 		C : out std_logic; -- 1 vid carry
-
-		D2 : out std_logic_vector(15 downto 0)
+		D2 : out num_word_t
 	);
 	end component;
 
-	signal tb_clk : std_logic;
-	signal tb_regA : std_logic_vector(15 downto 0);
-	signal tb_regB : std_logic_vector(15 downto 0);
-	signal tb_digitC : std_logic_vector(15 downto 0);
-	signal tb_rst : std_logic;
-	signal tb_control_signals : std_logic_vector(4 downto 0);
-	signal tb_Z : std_logic;
-	signal tb_N : std_logic; 
-	signal tb_V : std_logic; 
-	signal tb_C : std_logic;
-	signal tb_D2 : std_logic_vector(15 downto 0);
-
-	----- konstanter -----
-	constant zero : unsigned(15 downto 0) := X"0000";
-
+	signal tb_clk, tb_rst : std_logic;
 	
-	constant cNOP : std_logic_vector(3 downto 0) := "0000"; -- NOP
-	constant cADD : std_logic_vector(3 downto 0) := "0001"; -- ADD, ADDI
-	constant cSUB : std_logic_vector(3 downto 0) := "0010"; -- SUB, SUBI, CMP
-	constant cMUL : std_logic_vector(3 downto 0) := "0011"; -- MUL, MULI
-	constant cLSR : std_logic_vector(3 downto 0) := "0100"; -- LSR
-	constant cLSL : std_logic_vector(3 downto 0) := "1000"; -- LSL		
-	constant cAND : std_logic_vector(3 downto 0) := "0101"; -- AND	
-	constant cOR  : std_logic_vector(3 downto 0) := "0110"; -- OR	
-	constant cNOT : std_logic_vector(3 downto 0) := "0111"; -- NOT
+	signal tb_regA : num_word_t;
+	signal tb_regB : num_word_t;
+	signal tb_digitC : num_word_t;
+	signal tb_control_signals : std_logic_vector(3 downto 0);
+
+	signal tb_Z, tb_N, tb_V, tb_C : std_logic;
+	signal tb_D2 : num_word_t;
+
+	----- konstanter för ALU kontrollsignaler -----
+	-- baserat på sida 604 (585) i volume 1 av inst. set manual
+	-- stega igenom alla 42 inst. och inse att inga 
+	-- andra definieras av rv32i
+	-- NOP, bitvis NOT och negation (i.e 1 -> -1) kan göras med 
+	-- nedanstående funktionalitet också !!!
+	constant ADD_c : std_logic_vector(2 downto 0) := 	"001"; -- ALU ADD
+	constant XOR_c : std_logic_vector(2 downto 0) := 	"010"; -- ALU XOR
+	constant OR_c : std_logic_vector(2 downto 0) := 	"011"; -- ALU OR
+	constant AND_c : std_logic_vector(2 downto 0) := 	"100"; -- ALU AND
+	constant LSL_c : std_logic_vector(2 downto 0) := 	"101"; -- ALU LSL		
+	constant LSR_c : std_logic_vector(2 downto 0) := 	"110"; -- ALU AND	
+	constant SUB_c  : std_logic_vector(2 downto 0) := 	"111"; -- ALU OR
 
 begin
 
-	UUT : ALU_comP port map(
+	UUT : ALU_comp port map(
 		clk => tb_clk,
+		rst => tb_rst,
+
 		regA => tb_regA,
 		regB => tb_regB,
 		digitC => tb_digitC,
-		rst => tb_rst,
 		control_signals => tb_control_signals,
+		
 		Z => tb_Z,
 		N => tb_N,
 		V => tb_V,
@@ -86,15 +82,22 @@ begin
 	end process;
 
 	process
+
+		variable passed : BOOLEAN := TRUE;
+		
 	begin
 
-		tb_rst <= '1';
+		report " " & HT & "Starting simulation...";
+        report "";
+        
+        -- Reset
+        tb_rst <= '1';
 		wait for 2 ns;
 		tb_rst <= '0';
 
 		----- TEST 1 -----
 
-		report "Testing Addition" severity note;
+		report HT & "Testing Addition" severity note;
 	
 		tb_control_signals <= "0" & cADD;
 		tb_regA <= X"0006";
@@ -119,7 +122,7 @@ begin
 
 		----- TEST 2 -----
 		
-		report "Testing Subtraction" severity note;
+		report HT & "Testing Subtraction" severity note;
 
 		tb_control_signals <= "0" & cSUB;
     	wait until rising_edge(tb_clk);
@@ -141,7 +144,7 @@ begin
 
 		----- TEST 3 -----
 
-		report "Testing Multiplication" severity note;
+		report HT & "Testing Multiplication" severity note;
 
 		tb_control_signals <= "0" & cMUL;
     	wait until rising_edge(tb_clk);
@@ -163,7 +166,7 @@ begin
 
 		----- TEST 4 -----
 
-		report "Testing LSL" severity note;
+		report HT & "Testing LSL" severity note;
 	
 		tb_control_signals <= "0" & cLSL;
     	wait until rising_edge(tb_clk);
@@ -185,7 +188,7 @@ begin
 
 		----- TEST 5 -----
 
-		report "Testing LSR" severity note;
+		report HT & "Testing LSR" severity note;
 	
 		tb_control_signals <= "0" & cLSR;
     	wait until rising_edge(tb_clk);
@@ -207,7 +210,7 @@ begin
 
 		----- TEST 6 -----
 
-		report "Testing AND" severity note;
+		report HT & "Testing AND" severity note;
 	
 		tb_control_signals <= "0" & cAND;
     	wait until rising_edge(tb_clk);
@@ -229,7 +232,7 @@ begin
 
 		----- TEST 7 -----
 	
-		report "Testing OR" severity note;
+		report HT & "Testing OR" severity note;
 
 		tb_control_signals <= "0" & cOR;
     	wait until rising_edge(tb_clk);

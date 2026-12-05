@@ -1,126 +1,107 @@
 library IEEE;
 use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all;
-
---library work;
---use work.PIPECPU_STD.all;
+use work.RV32I_constants.all;
 
 entity ALU_comp is
 	port (
-		----- IN -----
-		clk : in std_logic;
-		regA : in std_logic_vector(15 downto 0);
-		regB : in std_logic_vector(15 downto 0);
-		digitC : in std_logic_vector(15 downto 0);
-		rst : in std_logic;
+		-- Globalt --
+		clk, rst : in std_logic;
 
-		control_signals : in std_logic_vector(4 downto 0); -- genererar styrsignaler 
-		-- (a och b eller a och c) 
-		-- add sub mul eller lsl lsr
+		-------- IN --------
+		regA : in num_word_t;
+		regB : in num_word_t;
+		digitC : in num_word_t;
+		control_signals : in std_logic_vector(3 downto 0); 
+		-- control_signals msb representerar immeadiate
 
-		----- UT -----
+		-------- UT -------
 		Z : out std_logic; -- 1 då resultatet är 0
 		N : out std_logic; -- 1 då msb = 1
 		V : out std_logic; -- 1 vid overflow
 		C : out std_logic; -- 1 vid carry
-
-		D2 : out std_logic_vector(15 downto 0)
+		D2 : out num_word_t
 	);
 end ALU_comp;
 
 
-architecture Behavioral of ALU_comp is
+architecture behav of ALU_comp is
 
-	signal value1 : unsigned(15 downto 0);
-	signal value2 : unsigned(15 downto 0);
+	signal valueA : num_word_t;
+	signal valueB : num_word_t;
+	-- XLEN pga en extra bit för carry/overflow
+	signal temp   : unsigned(XLEN downto 0); 
+	signal result : num_word_t := (others => '0');
 
-	signal temp   : unsigned(15+1 downto 0); -- en extra bit för carry/overflow
+	----- konstanter för ALU kontrollsignaler -----
+	-- baserat på sida 604 (585) i volume 1 av inst. set manual
+	-- stega igenom alla 42 inst. och inse att inga 
+	-- andra definieras av rv32i
+	-- NOP, bitvis NOT och negation (i.e 1 -> -1) kan göras med 
+	-- nedanstående funktionalitet också !!!
+	constant ADD_c : std_logic_vector(2 downto 0) := 	"001"; -- ALU ADD
+	constant XOR_c : std_logic_vector(2 downto 0) := 	"010"; -- ALU XOR
+	constant OR_c : std_logic_vector(2 downto 0) := 	"011"; -- ALU OR
+	constant AND_c : std_logic_vector(2 downto 0) := 	"100"; -- ALU AND
+	constant LSL_c : std_logic_vector(2 downto 0) := 	"101"; -- ALU LSL		
+	constant LSR_c : std_logic_vector(2 downto 0) := 	"110"; -- ALU AND	
+	constant SUB_c  : std_logic_vector(2 downto 0) := 	"111"; -- ALU OR
 
-	signal result : unsigned (15 downto 0) := X"0000";
+	alias control_signal_immeadiate is control_signals(3);
+	alias control_signal_aluop is control_signals(2 downto 0);
 
-	----- konstanter -----
-	constant zero : unsigned(15 downto 0) := X"0000";
+	begin
 
-	constant cNOP : std_logic_vector(3 downto 0) := "0000"; -- NOP
-	constant cADD : std_logic_vector(3 downto 0) := "0001"; -- ADD, ADDI
-	constant cSUB : std_logic_vector(3 downto 0) := "0010"; -- SUB, SUBI, CMP
-	constant cMUL : std_logic_vector(3 downto 0) := "0011"; -- MUL, MULI
-	constant cLSR : std_logic_vector(3 downto 0) := "0100"; -- LSR
-	constant cLSL : std_logic_vector(3 downto 0) := "1000"; -- LSL		
-	constant cAND : std_logic_vector(3 downto 0) := "0101"; -- AND	
-	constant cOR  : std_logic_vector(3 downto 0) := "0110"; -- OR	
-	constant cNOT : std_logic_vector(3 downto 0) := "0111"; -- NOT
+	
+	valueA <= regA;
 
-begin
+	----- MUX för en immeadiate eller ingen -----
+	with control_signal_immeadiate select
 
-	----- MUX -----
-	value1 <= unsigned(regA);
-
-	with control_signals(4) select
-    
-		value2 	<= unsigned(regB) when '0',
-				unsigned(digitC) when '1',
-				zero when others;
+		valueB 	<= 	regB 			when '0',
+					digitC 			when '1',
+					(others => '0') when others;
 
 	----- OPERATIONER ----
+	with control_signal_aluop select
 
-	with control_signals(3 downto 0) select
+		temp <= ('0' & valueA) + ('0' & valueB) when ADD_c,
+				('0' & valueA) - ('0' & valueB) when SUB_c,
+				(others => '0') when others;
 
-		temp <= ('0' & value1) + ('0' & value2) when cADD,
-				('0' & value1) - ('0' & value2) when cSUB,
-				'0' & zero when others;
+	with control_signal_aluop select
 
-	with control_signals(3 downto 0) select
-
-		result <= temp(15 downto 0) when cADD,
-				temp(15 downto 0) when cSUB,
-				resize(value1*value2, 16) when cMUL,
-				
-				value1(14 downto 0) & '0' when cLSL,
-				'0' & value1(15 downto 1) when cLSR, 
-				value1 and value2 when cAND,
-				value1 or value2 when cOR,
-				not value1 when cNOT,
-				zero when others;
+		result <= temp(31 downto 0) 		when ADD_c,
+				temp(31 downto 0) 			when SUB_c,
+				valueA(30 downto 0) & '0' 	when LSL_c,
+				'0' & valueA(31 downto 1) 	when LSR_c, 
+				valueA and valueB 			when AND_c,
+				valueA or valueB 			when OR_c,
+				(others => '0') when others;
 		
 
 	----- FLAGGOR -----
-
-	with control_signals(3 downto 0) select
-		C <= temp(15+1) when cADD,
-			 temp(15+1) when cSUB,
+	with control_signal_aluop select
+		C <= temp(31+1) when ADD_c,
+			 temp(31+1) when SUB_c,
 			 '0' when others;
 
-	V <= '1' when ((value1(15) xor value2(15)) = '0') and ((value1(15) xor temp(15)) = '1') 
-			 and (cADD = control_signals(3 downto 0) or cSUB = control_signals(3 downto 0)) 
+	V <= '1' when ((valueA(31) xor valueB(31)) = '0') and ((valueA(31) xor temp(31)) = '1') 
+			 and (ADD_c = control_signal_aluop or SUB_c = control_signal_aluop) 
 			 else '0';
 	
-	N <= '1' when result(15) = '1' else '0';
+	N <= '1' when result(31) = '1' else '0';
 	
-	Z <= '1' when ((result = X"0000") and (control_signals(3 downto 0) /= cNOP)) else '0';
-	--Z <= '1' when ((result = X"0000")) else '0';
-	
-	-- process(clk)
-	-- begin
-	-- 	if rising_edge(clk) then
-	-- 		if rst='1' then
-	-- 			Z <= '0';
-	-- 		elsif (result = X"0000" and control_signals /= cNOP) then
-	-- 			Z <= '1';
-	-- 		elsif (result /= X"0000" and control_signals /= cNOP) then
-	-- 			Z <= '0';
-	-- 		end if;
-	-- 	end if;
-	-- end process;
+	Z <= '1' when (result = (others => '0')) else '0'; -- and (cNOP /= control_signal_aluop))
 
 	----- D2 ------
 	process(clk)
 	begin
 		if rising_edge(clk) then
 			if rst='1' then
-				D2 <= std_logic_vector(zero);
+				D2 <= (others => '0');
 			else
-				D2 <= std_logic_vector(result);
+				D2 <= result;
 			end if;
 		end if;
 	end process;

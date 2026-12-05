@@ -18,13 +18,13 @@ entity RM_comp is
 		Indata : in num_word_t; 
 		CU_write_enable : in std_logic;
 		
-		-------- OUT -------
+		-------- UT -------
 		regA_out : out num_word_t;
 		regB_out : out num_word_t
 	);
 end RM_comp;
 
-architecture func of RM_comp is
+architecture behav of RM_comp is
 
 	-- Memory
 	type RM_t is array(0 to n_xregisters) of num_word_t;
