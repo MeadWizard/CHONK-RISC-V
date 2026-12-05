@@ -19,7 +19,7 @@ Giltiga statusvärden är ej *påbörjad*, *pågår*, *klar*, samt *klar och tes
 
 ### Verifiering
 
-Verifieringen av att detta projekt uppfyller kriterierna för att räknas som RV32I-kompatibel kommer vara icke-formell/funktionell verifiering främst genom egna enhetstester genom testbänkar. Projektet ska även verifieras med officiella kompatibilitetstester i form av som riscv-arch-test. För att använda de testerna behöver man skriva ett plugin för att tala of hur kärnan startas och och minnessignaturer utläses. Efter det om jag känner mig riktigt tuff så kanske det blir formell matematisk verifiering vad det nu innebär, men det låter coolt!
+Verifieringen av att detta projekt uppfyller kriterierna för att räknas som RV32I-kompatibel kommer vara icke-formell/funktionell verifiering främst genom egna enhetstester genom testbänkar. Projektet ska även verifieras med officiella kompatibilitetstester i form av ```riscv-arch-test```. För att använda de testerna behöver man tydligen skriva ett plugin för att tala of hur kärnan startas och och minnessignaturer utläses. Efter det om jag känner mig riktigt tuff så kanske det blir formell matematisk verifiering vad det nu innebär, men det låter coolt!
   
 ## Struktur för projektet
 
@@ -114,3 +114,7 @@ Det finns också ett kodskelett man kan använda om man vill slippa skriva lite 
 ## Projektstatus och checklista
 
 hittas i ```./checklista.md```
+
+## Simulera och testa
+
+För att simulera och testa har jag börjat göra en makefile för varje submodul enligt ```./hårdvara/_mall/Makefile``` och dessa kan individuellt köras i varje submoduls mapp med ```make```. Men man kan också köra alla submodulers enskilda tester genom att köra ```./hårdvara/Makefile```. Om man börjar på en ny submodul kan man alltså lägga till så att den submodulen kan köras från ```./hårdvara/Makefile```, annars körs inte den tillsammans med alla andra som den ska.

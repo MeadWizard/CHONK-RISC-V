@@ -1,3 +1,4 @@
-# alla .vcd och .cf-filer, var de än ligger i filstrukturen under ./hårdvara/
+# alla .vcd och .cf-filer samt .log, var de än ligger i filstrukturen under ./hårdvara/
 *.vcd
 *.cf
+*.log

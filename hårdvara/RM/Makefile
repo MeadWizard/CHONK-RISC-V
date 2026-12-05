@@ -54,7 +54,7 @@ elaborate: analyze
 
 # Run: kör simuleringen och skapa vcd-fil
 run: elaborate
-	ghdl -r --std=08 $(TB) --stop-time=$(STOP) --vcd=$(VCD)
+	ghdl -r --std=08 $(TB) --stop-time=$(STOP) --vcd=$(VCD) --assert-level=error
 
 # Debug: hitta vad som orskar dina varningar, stannar vid första varning
 debug: elaborate
