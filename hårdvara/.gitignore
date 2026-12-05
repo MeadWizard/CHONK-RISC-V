@@ -1,7 +1,3 @@
-# alla .log-filer, var de än ligger
-#*.log
-
-# flera filtyper
-#*.vcd
-#*.wlf
-#*.o
+# alla .vcd och .cf-filer, var de än ligger i filstrukturen under ./hårdvara/
+*.vcd
+*.cf
