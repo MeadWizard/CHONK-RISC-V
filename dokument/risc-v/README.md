@@ -10,7 +10,7 @@ PDF:s i denna mapp är hämtade från ovan länk.
 
 Relevant för mig är volume I, kapitel 1 och 36.
 
-## Andra relevant länkar:
+## Andra relevanta länkar
 
 Testa din processor:
 
