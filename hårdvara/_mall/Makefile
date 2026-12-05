@@ -18,7 +18,7 @@ TB = mall_tb
 STOP = 100ns
 
 # Namn på vågformsfilen
-VCD = out.vcd
+VCD = work-out.vcd
 
 # -------------------------------------------------------------
 

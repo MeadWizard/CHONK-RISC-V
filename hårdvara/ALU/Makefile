@@ -18,7 +18,7 @@ TB = ALU_tb
 STOP = 200ns
 
 # Namn på vågformsfilen
-VCD = out.vcd
+VCD = work-out.vcd
 
 # -------------------------------------------------------------
 
