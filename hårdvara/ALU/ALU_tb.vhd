@@ -96,7 +96,7 @@ begin
 		wait for clk_cycle;
 		tb_rst <= '0';
 
-		----- TEST 1 -----
+		----- TEST ADD -----
 
 		tb_control_signals <= "0" & ADD_c;
 		tb_regA <= X"00000006";
@@ -123,7 +123,7 @@ begin
             passed := FALSE;
         end if;
 
-		----- TEST 2 -----
+		----- TEST SUB -----
 		
 		tb_control_signals <= "0" & SUB_c;
     	wait until rising_edge(tb_clk);
@@ -146,7 +146,7 @@ begin
         end if;
 
 		/*
-		----- TEST 3 -----
+		----- TEST MUL -----
 
 		report HT & "Testing Multiplication" severity note;
 
@@ -259,6 +259,190 @@ begin
             report HT & "Test ORI pass...";
         else
             report HT & "Test ORI FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
+
+		----- TEST Z-FLAG -----
+		-- 1 då resultatet av alun är 0
+		
+		report "";
+
+		tb_control_signals <= "0" & SUB_c;
+		tb_regA <= X"00000006";
+    	tb_regB <= X"00000006";
+		tb_digitC <= X"00000000";
+
+    	wait until rising_edge(tb_clk);
+    	wait for half_clk_cycle;
+
+		if tb_D2 = X"00000000" and tb_Z = '1' then
+            report HT & "Test1 Z-flag pass...";
+        else
+            report HT & "Test1 Z-flag FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
+
+		tb_control_signals <= "1" & SUB_c;
+		tb_regA <= X"00000006";
+    	tb_regB <= X"00000000";
+		tb_digitC <= X"00000006";
+
+    	wait until rising_edge(tb_clk);
+    	wait for half_clk_cycle;
+
+		if tb_D2 = X"00000000" and tb_Z = '1' then
+            report HT & "Test2 Z-flag pass...";
+        else
+            report HT & "Test2 Z-flag FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
+
+		----- TEST N-FLAG -----
+		-- 1 då resultatets MSB är 1 dvs kan tolkas negativt
+
+		report "";
+
+		tb_control_signals <= "0" & ADD_c;
+		tb_regA <= X"00000006";
+    	tb_regB <= X"80000006";
+		tb_digitC <= X"80000021";
+
+    	wait until rising_edge(tb_clk);
+    	wait for half_clk_cycle;
+
+		if tb_D2 = X"8000000C" and tb_N = '1' then
+            report HT & "Test1 N-flag pass...";
+        else
+            report HT & "Test1 N-flag FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
+		
+		tb_control_signals <= "1" & ADD_c;
+    	wait until rising_edge(tb_clk);
+    	wait for half_clk_cycle;
+
+		if tb_D2 = X"80000027" and tb_N = '1' then
+            report HT & "Test2 N-flag pass...";
+        else
+            report HT & "Test2 N-flag FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
+
+		----- TEST V-FLAG -----
+		-- 1 då vid en overflow av 2-komplementstal
+		
+		report "";
+
+		tb_control_signals <= "0" & ADD_c;
+		tb_regA <= X"00100001";
+    	tb_regB <= X"FFFFFFFF";
+		tb_digitC <= X"FFF00000";
+
+    	wait until rising_edge(tb_clk);
+    	wait for half_clk_cycle;
+
+		if tb_D2 = X"00100000" and tb_V = '0' then
+            report HT & "Test1 V-flag pass...";
+        else
+            report HT & "Test1 V-flag FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
+		
+		tb_control_signals <= "1" & ADD_c;
+    	wait until rising_edge(tb_clk);
+    	wait for half_clk_cycle;
+
+		if tb_D2 = X"00000001" and tb_V = '0' then
+            report HT & "Test2 V-flag pass...";
+        else
+            report HT & "Test2 V-flag FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
+
+		tb_control_signals <= "0" & ADD_c;
+		tb_regA <= X"7FFFFFFF";
+    	tb_regB <= X"00000001";
+
+    	wait until rising_edge(tb_clk);
+    	wait for half_clk_cycle;
+
+		if tb_D2 = X"80000000" and tb_V = '1' then
+            report HT & "Test3 V-flag pass...";
+        else
+            report HT & "Test3 V-flag FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
+
+		tb_control_signals <= "0" & ADD_c;
+		tb_regA <= X"80000000";
+    	tb_regB <= X"80000000";
+
+    	wait until rising_edge(tb_clk);
+    	wait for half_clk_cycle;
+
+		if tb_D2 = X"00000000" and tb_V = '1' then
+            report HT & "Test4 V-flag pass...";
+        else
+            report HT & "Test4 V-flag FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
+
+		----- TEST C-FLAG -----
+		-- 1 då temps MSB är 1 dvs vid en overflow
+		
+		report "";
+
+		tb_control_signals <= "0" & ADD_c;
+		tb_regA <= X"00100001";
+    	tb_regB <= X"FFFFFFFF";
+		tb_digitC <= X"FFF00000";
+
+    	wait until rising_edge(tb_clk);
+    	wait for half_clk_cycle;
+
+		if tb_D2 = X"00100000" and tb_C = '1' then
+            report HT & "Test1 C-flag pass...";
+        else
+            report HT & "Test1 C-flag FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
+		
+		tb_control_signals <= "1" & ADD_c;
+    	wait until rising_edge(tb_clk);
+    	wait for half_clk_cycle;
+
+		if tb_D2 = X"00000001" and tb_C = '1' then
+            report HT & "Test2 C-flag pass...";
+        else
+            report HT & "Test2 C-flag FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
+
+		tb_control_signals <= "0" & ADD_c;
+		tb_regA <= X"7FFFFFFF";
+    	tb_regB <= X"00000001";
+
+    	wait until rising_edge(tb_clk);
+    	wait for half_clk_cycle;
+
+		if tb_D2 = X"80000000" and tb_C = '0' then
+            report HT & "Test3 C-flag pass...";
+        else
+            report HT & "Test3 C-flag FAIL!!!" severity error;
+            passed := FALSE;
+        end if;
+
+		tb_control_signals <= "0" & ADD_c;
+		tb_regA <= X"80000000";
+    	tb_regB <= X"80000000";
+
+    	wait until rising_edge(tb_clk);
+    	wait for half_clk_cycle;
+
+		if tb_D2 = X"00000000" and tb_C = '1' then
+            report HT & "Test4 C-flag pass...";
+        else
+            report HT & "Test4 C-flag FAIL!!!" severity error;
             passed := FALSE;
         end if;
 

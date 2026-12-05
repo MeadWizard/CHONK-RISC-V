@@ -15,7 +15,7 @@ FILES = ../RV32I_constants.vhd ALU.vhd ALU_tb.vhd
 TB = ALU_tb
 
 # Hur länge simuleringen ska köras
-STOP = 200ns
+STOP = 300ns
 
 # Namn på vågformsfilen
 VCD = work-out.vcd

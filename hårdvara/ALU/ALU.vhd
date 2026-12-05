@@ -87,10 +87,16 @@ architecture behav of ALU_comp is
 			 temp(31+1) when SUB_c,
 			 '0' when others;
 
+	/*
 	vflag_p : V <= '1' when ((valueA(31) xor valueB(31)) = '0') and ((valueA(31) xor temp(31)) = '1') 
 			 and (ADD_c = control_signal_aluop or SUB_c = control_signal_aluop) 
 			 else '0';
-	
+	*/
+
+	vflag_p : V <= '1' when ((valueA(31) xor valueB(31)) = '0') and ((valueA(31) xor temp(31)) = '1') 
+			 and (ADD_c = control_signal_aluop or SUB_c = control_signal_aluop) 
+			 else '0';
+
 	nflag_p : N <= '1' when result(31) = '1' else '0';
 	
 	zflag_p : Z <= '1' when (std_logic_vector(result) = X"00000000") else '0'; -- and (cNOP /= control_signal_aluop))
